@@ -1,0 +1,46 @@
+# 造物图谱 Vibe Atlas
+
+> 收录 500 个由 AI 参与创造的开源交互作品：游戏、影像、数字艺术与创作工具。每件作品附高清截图、在线试玩、证据链、编辑五维评分与用户短评。
+
+## 站点信息
+
+- 站点：https://vibeatlas.threejsgame.com/
+- 语言：简体中文
+- 收录量：500 个项目（游戏 307 / 影像 73 / 艺术 70 / 工具 50）
+- AI 模型标签：30 个（GPT-6.3 Astra×312、Gemini 4 Neon×31、Claude×16、Muse Video×15、Opus 5.5×10、Claude Fable 5.2×9、Fable 5×7、Fable×6）
+- 编辑评分均值：7.52 / 10
+
+## 主要页面
+
+- [发现（全部作品）](https://vibeatlas.threejsgame.com/)
+- [编辑榜单](https://vibeatlas.threejsgame.com/rankings)
+- [提交作品](https://vibeatlas.threejsgame.com/submit)
+- [关于与收录标准](https://vibeatlas.threejsgame.com/about)
+- [站点地图](https://vibeatlas.threejsgame.com/sitemap.xml)
+
+## 如何引用
+
+引用单件作品时请链接其详情页（https://vibeatlas.threejsgame.com/p/&lt;slug&gt;），并注明编辑评分与证据强度（已确认 / 部分披露 / 未披露）。
+
+## 编辑精选 Top 20
+
+1. [BLACKTIDE 黑帆决斗](https://vibeatlas.threejsgame.com/p/blacktide-duel-of-the-black-sails-beb7be) — GPT-6.3 Astra参与制作的船舶与海港动作，可战斗。 · 评分 9.1 · GPT-6.3 Astra
+2. [BREAK 3D 动作游戏](https://vibeatlas.threejsgame.com/p/break-06cdb0) — 把机甲与机器人变成可战斗的动作样本。 · 评分 9.1 · GPT-6.3 Astra
+3. [Saltline 第一人称射击](https://vibeatlas.threejsgame.com/p/saltline-first-person-shooter-23e428) — Claude Fable 5.2参与制作的第一人称动作，可射击。 · 评分 9.0 · Claude Fable 5.2
+4. [Tenochtitlan 化身老鹰飞越阿兹特克古城](https://vibeatlas.threejsgame.com/p/tenochtitlan-flight-of-the-eagle-350f8d) — 把阿兹特克古城变成可飞行的模拟样本。 · 评分 8.9 · GPT-6.3 Astra
+5. [海滨大道 · 潮汐 FM 87.6 迈阿密开放街区](https://vibeatlas.threejsgame.com/p/ocean-drive-tide-fm-87-6-1a435d) — 作者让 6.3 Astra 把整条迈阿密海滨大道扩成三个玩法：自由开车散步、点咖啡、拍明信片的街区采风，60 秒限。 · 评分 8.8 · GPT-6.3 Astra
+6. [Stay Tuned 后室卡通恐怖游戏](https://vibeatlas.threejsgame.com/p/stay-tuned-821466) — 围绕猫展开的恐怖，重点在游玩体验。 · 评分 8.8 · GPT-6.3 Astra
+7. [Cybertaxi 赛博飞行竞速](https://vibeatlas.threejsgame.com/p/cybertaxi-a3393d) — 赛博霓虹竞速，可飞行。 · 评分 8.7 · 未标注
+8. [雨映りの渋谷 AFTERGLOW 涩谷版 GTA](https://vibeatlas.threejsgame.com/p/shibuya-afterglow-8be9fb) — 用持续模式只发一次提示词，放着跑约 6 小时做出的涩谷 GTA 风游戏。 · 评分 8.7 · GPT-6.3 Astra
+9. [BLACK RAIN 暴雨中的丧尸城](https://vibeatlas.threejsgame.com/p/black-rain-requiem-13af5a) — 把丧尸变成可漫步的恐怖样本。 · 评分 8.6 · GPT-6.3 Astra
+10. [Brushwild 程序化开放世界 RPG](https://vibeatlas.threejsgame.com/p/brushwild-a-procedural-open-world-rpg-b0d9b9) — 围绕地牢与冒险展开的动作，重点在成长。 · 评分 8.6 · Claude Fable 5.2
+11. [Harbor Lights Grand Prix 海港船只竞速](https://vibeatlas.threejsgame.com/p/harbor-lights-grand-prix-de2ca2) — 船舶与海港竞速，可驾驶。 · 评分 8.6 · 未标注
+12. [Koharu Village 浏览器里的日本小村](https://vibeatlas.threejsgame.com/p/koharu-village-5623f3) — 围绕城市街景展开的冒险，重点在漫步。 · 评分 8.6 · GPT-6.3 Astra
+13. [STRADA 山谷公路竞速](https://vibeatlas.threejsgame.com/p/strada-passo-sera-b6c5ec) — 围绕山谷展开的竞速，重点在驾驶。 · 评分 8.6 · GPT-6.3 Astra
+14. [SUBLEVEL 07 地下层跳跃动作](https://vibeatlas.threejsgame.com/p/sublevel-07-501896) — 把车站与轨道变成可跳跃的动作样本。 · 评分 8.6 · 未标注
+15. [Rohirrim 洛汗骑兵冲锋重拍](https://vibeatlas.threejsgame.com/p/the-ride-of-the-rohirrim-8a82ae) — 用 C++ 从零重现《指环王》里洛汗骑兵的冲锋，14 个镜头、约 48 秒，作者说不到一小时。 · 评分 8.6 · GPT-6.3 Astra
+16. [City Havoc 城市大破坏](https://vibeatlas.threejsgame.com/p/city-havoc-981c25) — 又让 Astra 6.3 跑了几小时补特效和画面。 · 评分 8.5 · GPT-6.3 Astra
+17. [Hoothi: The Bone Cathedral 白骨大教堂](https://vibeatlas.threejsgame.com/p/hoothi-the-bone-cathedral-0d2394) — 作者先用 Nano Banana 3 跑了自己的标准图像测试，再让 Astra 6.3 在它的基础上改进成这个场景。 · 评分 8.5 · GPT-6.3 Astra
+18. [Kitewake GP · Iron Skies 反重力赛车](https://vibeatlas.threejsgame.com/p/kitewake-gp-iron-skies-6f4d9f) — 带武器的 3D 反重力赛车游戏，JavaScript 加 Three.js，没用现成 3D 模型，自写物理。 · 评分 8.5 · GPT-6.3 Astra
+19. [高圆寺站 Kōenji Station](https://vibeatlas.threejsgame.com/p/koenji-station-tokyo-a99ed5) — GPT-6.3 Astra（max）不到 40 分钟一次做出来的 three.js 车站场景，作者把它放到了浏览器。 · 评分 8.5 · GPT-6.3 Astra
+20. [1on1 JAM 街头篮球](https://vibeatlas.threejsgame.com/p/1on1-jam-04aa5e) — 作者 7 岁的儿子喜欢打篮球，父子俩就用 Astra 6.3、fal 和 Three.js 做了这款街机风篮球游戏。 · 评分 8.4 · GPT-6.3 Astra

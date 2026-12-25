@@ -1,0 +1,36 @@
+{
+ "@context": "https://schema.org",
+ "@type": "Dataset",
+ "name": "造物图谱 Vibe Atlas — 500 个 AI 造物开源项目数据集",
+ "description": "由 AI 参与创造的游戏、影像、艺术与工具项目集合，含标题、描述、AI 模型、评分、截图与来源链接。",
+ "url": "https://vibeatlas.threejsgame.com/data/projects.json",
+ "license": "https://creativecommons.org/licenses/by-nc/4.0/",
+ "isAccessibleForFree": true,
+ "creator": {
+  "@type": "Organization",
+  "name": "造物图谱 Vibe Atlas",
+  "url": "https://vibeatlas.threejsgame.com/"
+ },
+ "keywords": [
+  "AI 造物",
+  "AI 游戏",
+  "生成式艺术",
+  "开源项目",
+  "GPT-6.3 Astra",
+  "Claude",
+  "Gemini"
+ ],
+ "distribution": [
+  {
+   "@type": "DataDownload",
+   "encodingFormat": "application/json",
+   "contentUrl": "https://vibeatlas.threejsgame.com/data/projects.json"
+  },
+  {
+   "@type": "DataDownload",
+   "encodingFormat": "application/xml",
+   "contentUrl": "https://vibeatlas.threejsgame.com/sitemap.xml"
+  }
+ ],
+ "size": "500 items"
+}

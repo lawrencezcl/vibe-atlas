@@ -1035,3 +1035,105 @@ ul, ol { padding: 0; list-style: none; }
   .auth-name { display: none; }
   .auth-slot { margin-left: 2px; padding-left: 6px; }
 }
+
+/* ---------- SEO 内链与快捷入口（UI 优化） ---------- */
+.quick-links {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 14px 0 0;
+}
+.chip-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted); font-size: 13px; font-weight: 600;
+  transition: all .15s ease;
+}
+.chip-link span { color: var(--text-dim); font-weight: 500; font-size: 11px; font-variant-numeric: tabular-nums; }
+.chip-link:hover { color: #fff; border-color: rgba(124, 92, 255, 0.55); background: var(--primary-soft); transform: translateY(-1px); }
+.inline-link { color: var(--secondary); text-decoration: underline; text-underline-offset: 3px; }
+.inline-link:hover { color: #fff; }
+.hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; }
+
+/* 详情页“云同步”状态条 */
+.cloud-status {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px; margin-top: 14px;
+  border-radius: 12px; border: 1px solid var(--line);
+  background: rgba(34, 211, 238, 0.05);
+  font-size: 13px; color: var(--text-muted);
+}
+.cloud-status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-dim); flex: none; }
+.cloud-status.is-on .dot { background: var(--ok); box-shadow: 0 0 10px rgba(74, 222, 128, 0.7); }
+.cloud-status a { color: var(--secondary); text-decoration: underline; text-underline-offset: 3px; }
+.cloud-status .btn { margin-left: auto; }
+
+/* 登录入口（云端同步启用时） */
+.auth-slot:not([hidden]) { display: inline-flex; }
+.auth-btn[data-auth="signin"] { background: var(--primary); border-color: transparent; color: #fff; }
+.auth-btn[data-auth="signin"]:hover { background: #8E72FF; }
+
+/* ---------- 账号同步：登录弹层（sync.js） ---------- */
+.modal-root[hidden] { display: none; }
+.modal-root {
+  position: fixed; inset: 0; z-index: 300;
+  display: grid; place-items: center; padding: 20px;
+}
+.modal-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(4, 5, 10, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: modalFade .18s ease both;
+}
+.modal {
+  position: relative; z-index: 1;
+  width: min(100%, 420px);
+  padding: 26px 26px 22px;
+  border-radius: 18px;
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(180deg, #171B2C, #10121E);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(124, 92, 255, 0.12);
+  animation: modalPop .22s cubic-bezier(.2, .9, .3, 1.2) both;
+}
+@keyframes modalFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modalPop { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+.modal h2 { font-size: 20px; letter-spacing: -0.01em; padding-right: 32px; }
+.modal-sub { margin-top: 8px; font-size: 13px; line-height: 1.65; color: var(--text-muted); }
+.modal-close {
+  position: absolute; top: 14px; right: 14px;
+  width: 32px; height: 32px; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted); font-size: 18px; line-height: 1;
+}
+.modal-close:hover { color: #fff; border-color: var(--line-strong); }
+.modal-field { display: grid; gap: 6px; margin-top: 16px; }
+.modal-field label { font-size: 12px; font-weight: 600; color: var(--text-muted); letter-spacing: 0.02em; }
+.modal-field input {
+  width: 100%; padding: 11px 13px;
+  border-radius: 10px; border: 1px solid var(--line-strong);
+  background: rgba(8, 9, 15, 0.6); color: var(--text);
+  font-size: 15px; outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.modal-field input:focus { border-color: var(--secondary); box-shadow: 0 0 0 3px var(--secondary-soft); }
+.modal-field input[readonly] { opacity: 0.7; }
+.modal-hint {
+  margin-top: 12px; padding: 9px 12px; border-radius: 10px;
+  background: var(--secondary-soft); border: 1px solid rgba(34, 211, 238, 0.3);
+  font-size: 12.5px; line-height: 1.6; color: var(--text);
+}
+.modal-hint strong { color: var(--secondary); letter-spacing: 0.12em; font-size: 15px; }
+.modal-err {
+  margin-top: 12px; padding: 8px 12px; border-radius: 10px;
+  background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.35);
+  font-size: 12.5px; color: #FCA5A5;
+}
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+.modal-actions .btn { min-width: 96px; }
+.modal-actions .btn[disabled] { opacity: 0.6; cursor: progress; }
+@media (max-width: 720px) {
+  .modal-root { padding: 14px; align-items: end; }
+  .modal { padding: 22px 20px 18px; }
+}

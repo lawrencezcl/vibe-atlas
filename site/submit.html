@@ -4,9 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="向造物图谱提交 AI 参与创作的交互作品。">
 <title>提交作品 · 造物图谱 Vibe Atlas</title>
+<meta name="description" content="向造物图谱 Vibe Atlas 提交你用 AI 创作的游戏、影像、艺术或工具作品，经编辑独立试玩后收录。">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://vibeatlas.threejsgame.com/submit">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="造物图谱 Vibe Atlas">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="提交作品">
+<meta property="og:description" content="向造物图谱 Vibe Atlas 提交你用 AI 创作的游戏、影像、艺术或工具作品，经编辑独立试玩后收录。">
+<meta property="og:url" content="https://vibeatlas.threejsgame.com/submit">
+<meta property="og:image" content="https://vibeatlas.threejsgame.com/assets/shots/1on1-jam-04aa5e.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="提交作品">
+<meta name="twitter:description" content="向造物图谱 Vibe Atlas 提交你用 AI 创作的游戏、影像、艺术或工具作品，经编辑独立试玩后收录。">
+<meta name="twitter:image" content="https://vibeatlas.threejsgame.com/assets/shots/1on1-jam-04aa5e.webp">
+<link rel="alternate" hreflang="zh-CN" href="https://vibeatlas.threejsgame.com/submit">
+<link rel="alternate" hreflang="x-default" href="https://vibeatlas.threejsgame.com/submit">
+<link rel="sitemap" type="application/xml" href="https://vibeatlas.threejsgame.com/sitemap.xml">
 <link rel="stylesheet" href="assets/css/style.css">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebPage","name":"提交作品","url":"https://vibeatlas.threejsgame.com/submit"}]</script>
 </head>
 <body data-page="submit">
 <a class="skip-link" href="#main">跳到主要内容</a>
@@ -21,12 +38,12 @@
       <a href="rankings.html">榜单</a>
       <a href="submit.html" aria-current="page">提交</a>
       <a href="about.html">关于</a>
-      <span class="auth-slot" id="auth-slot" hidden></span>
     </nav>
+    <span class="auth-slot" id="auth-slot" hidden></span>
   </div>
 </header>
 <main id="main" class="container">
-<section class="page-hero"><h1>提交一件造物</h1><p>把你用 AI 做出来的游戏、影像、艺术或工具分享给图谱。表单先在浏览器校验；管理员开启云服务并登录 WorkBuddy 账号后可直接投递到云端审核队列，未开启/未登录时仍只生成本地草稿。</p></section>
+<section class="page-hero"><h1>提交一件造物</h1><p>把你用 AI 做出来的游戏、影像、艺术或工具分享给图谱。表单先在浏览器校验；点击右上角「登录同步」后再提交，即可直接进入云端审核队列，未登录时仍只生成本地草稿。</p></section>
 <div class="two-col section-tight">
   <form class="panel" id="submit-form" novalidate>
     <h2>作品信息</h2>
@@ -63,17 +80,18 @@
   <div class="container footer-inner">
     <div>
       <div class="brand"><span class="brand-mark" aria-hidden="true">VA</span><span class="brand-text">造物图谱 <span>Vibe Atlas</span></span></div>
-      <p class="footer-note">收录由 AI 参与创造的可试玩交互作品。每一件作品都标注证据强度与生成链路，scores 为编辑独立测评。收藏、我玩过与短评默认保存在此浏览器；登录 WorkBuddy 账号后同步到云服务（需管理员开启）。</p>
+      <p class="footer-note">收录由 AI 参与创造的可试玩交互作品。每一件作品都标注证据强度与生成链路，scores 为编辑独立测评。收藏、我玩过与短评默认保存在此浏览器；点击右上角「登录同步」即可用一个账号同步到云端，换设备也看得到。</p>
     </div>
     <div class="footer-links">
       <a href="index.html">发现</a>
       <a href="rankings.html">榜单</a>
       <a href="submit.html">提交作品</a>
       <a href="about.html">关于与收录标准</a>
+      <a href="c.html">按分类</a>
     </div>
   </div>
 </footer>
-<script src="assets/vendor/workbuddy-cloud-sdk.js" defer></script>
+<script src="assets/js/sync.js" defer></script>
 <script src="assets/js/cloud.js" defer></script>
 <script src="assets/js/app.js" defer></script>
 </body>

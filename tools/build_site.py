@@ -23,7 +23,7 @@ import time
 import unicodedata
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse, quote as urllib_quote
 
 SITE_ROOT = Path(__file__).resolve().parent.parent / "site"
 CATEGORIES = ("game", "video", "art", "tool")
@@ -273,17 +273,55 @@ def search_record(p):
 # 共享 HTML 片段
 # --------------------------------------------------------------------------- #
 
-def head(title, description, page, prefix=""):
+SITE_NAME = "造物图谱 Vibe Atlas"
+SITE_ORIGIN = "https://vibeatlas.threejsgame.com"
+SITE_SLOGAN = "500 个 AI 造物开源项目聚合站"
+
+
+def canonical_for(page, prefix=""):
+    """页面对应的规范地址（不含 .html，与 Cloudflare Pages 的 pretty URL 一致）。"""
+    path = (prefix + page).strip("/")
+    if path in ("index.html", "index", ""):
+        return SITE_ORIGIN + "/"
+    if path.startswith("p/"):
+        return SITE_ORIGIN + "/p/" + path[2:].replace(".html", "")
+    return SITE_ORIGIN + "/" + path.replace(".html", "")
+
+
+def head(title, description, page, prefix="", canonical=None, og_type="website",
+         og_image=None, jsonld=None, robots="index,follow", meta_extra=""):
+    canon = canonical or canonical_for(page, prefix)
+    img = og_image or (SITE_ORIGIN + "/assets/shots/1on1-jam-04aa5e.webp")
+    ld = ""
+    if jsonld:
+        ld = '<script type="application/ld+json">%s</script>\n' % json_for_script(jsonld)
+    full_title = "%s · %s" % (esc(title), SITE_NAME)
     return """<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
+<title>%s</title>
 <meta name="description" content="%s">
-<title>%s · 造物图谱 Vibe Atlas</title>
+<meta name="robots" content="%s">
+<link rel="canonical" href="%s">
+<meta property="og:type" content="%s">
+<meta property="og:site_name" content="%s">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="%s">
+<meta property="og:description" content="%s">
+<meta property="og:url" content="%s">
+<meta property="og:image" content="%s">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="%s">
+<meta name="twitter:description" content="%s">
+<meta name="twitter:image" content="%s">
+<link rel="alternate" hreflang="zh-CN" href="%s">
+<link rel="alternate" hreflang="x-default" href="%s">
+<link rel="sitemap" type="application/xml" href="%s">
 <link rel="stylesheet" href="%sassets/css/style.css">
-</head>
+%s%s</head>
 <body data-page="%s">
 <a class="skip-link" href="#main">跳到主要内容</a>
 <header class="site-header">
@@ -297,12 +335,17 @@ def head(title, description, page, prefix=""):
       <a href="%srankings.html"%s>榜单</a>
       <a href="%ssubmit.html"%s>提交</a>
       <a href="%sabout.html"%s>关于</a>
-      <span class="auth-slot" id="auth-slot" hidden></span>
     </nav>
+    <span class="auth-slot" id="auth-slot" hidden></span>
   </div>
 </header>
 """ % (
-        esc(description), esc(title), prefix, esc(page), prefix,
+        full_title, esc(description), robots, esc(canon), og_type, SITE_NAME,
+        esc(title), esc(description), esc(canon), esc(img),
+        esc(title), esc(description), esc(img),
+        esc(canon), esc(canon), SITE_ORIGIN + "/sitemap.xml",
+        prefix, meta_extra, ld, esc(page),
+        prefix,
         prefix, ' aria-current="page"' if page == "index" else "",
         prefix, ' aria-current="page"' if page == "rankings" else "",
         prefix, ' aria-current="page"' if page == "submit" else "",
@@ -310,27 +353,56 @@ def head(title, description, page, prefix=""):
     )
 
 
+def website_jsonld():
+    return {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": SITE_NAME,
+        "alternateName": "Vibe Atlas",
+        "url": SITE_ORIGIN + "/",
+        "description": "收录 500 个由 AI 参与创造的开源交互作品：游戏、影像、数字艺术与创作工具，附高清截图、证据链与编辑评分。",
+        "inLanguage": "zh-CN",
+        "potentialAction": {
+            "@type": "SearchAction",
+            "target": {"@type": "EntryPoint", "urlTemplate": SITE_ORIGIN + "/index.html?q={search_term_string}"},
+            "query-input": "required name=search_term_string",
+        },
+    }
+
+
+def breadcrumb_jsonld(items):
+    return {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": name, "item": SITE_ORIGIN + url}
+            for i, (name, url) in enumerate(items)
+        ],
+    }
+
+
 def footer(projects, prefix=""):
     return """<footer class="site-footer">
   <div class="container footer-inner">
     <div>
       <div class="brand"><span class="brand-mark" aria-hidden="true">VA</span><span class="brand-text">造物图谱 <span>Vibe Atlas</span></span></div>
-      <p class="footer-note">收录由 AI 参与创造的可试玩交互作品。每一件作品都标注证据强度与生成链路，scores 为编辑独立测评。收藏、我玩过与短评默认保存在此浏览器；登录 WorkBuddy 账号后同步到云服务（需管理员开启）。</p>
+      <p class="footer-note">收录由 AI 参与创造的可试玩交互作品。每一件作品都标注证据强度与生成链路，scores 为编辑独立测评。收藏、我玩过与短评默认保存在此浏览器；点击右上角「登录同步」即可用一个账号同步到云端，换设备也看得到。</p>
     </div>
     <div class="footer-links">
       <a href="%sindex.html">发现</a>
       <a href="%srankings.html">榜单</a>
       <a href="%ssubmit.html">提交作品</a>
       <a href="%sabout.html">关于与收录标准</a>
+      <a href="%sc.html">按分类</a>
     </div>
   </div>
 </footer>
-<script src="%sassets/vendor/workbuddy-cloud-sdk.js" defer></script>
+<script src="%sassets/js/sync.js" defer></script>
 <script src="%sassets/js/cloud.js" defer></script>
 <script src="%sassets/js/app.js" defer></script>
 </body>
 </html>
-""" % (prefix, prefix, prefix, prefix, prefix, prefix, prefix)
+""" % (prefix, prefix, prefix, prefix, prefix, prefix, prefix, prefix)
 
 
 def sample_banner(projects, prefix=""):
@@ -459,7 +531,18 @@ def build_index(projects, out):
         ) for m in model_keys
     )
 
-    html = head("发现", "收录由 AI 参与创造的交互作品：游戏、影像、艺术与工具，可试玩、可溯源。", "index")
+    model_links = "".join(
+        '<a class="chip-link" href="m/%s.html">%s <span>%d</span></a>' % (slugify(m), esc(m), len(by_model[m]))
+        for m in sorted(by_model, key=lambda x: (-len(by_model[x]), x))[:8]
+    )
+    cat_links = "".join(
+        '<a class="chip-link" href="c/%s.html">%s <span>%d</span></a>' % (k, esc(label), sum(1 for p in projects if p["category"] == k))
+        for k, label in CAT_LABEL.items()
+    )
+    html = head("发现", "造物图谱 Vibe Atlas 收录 500 个由 AI 参与创造的开源交互作品：游戏、影像、数字艺术与创作工具。每件作品附高清截图、在线试玩、证据链与编辑五维评分，支持按 AI 模型、引擎与标签筛选。", "index",
+                canonical=SITE_ORIGIN + "/", jsonld=[website_jsonld()],
+                meta_extra='<meta name="keywords" content="AI 游戏, AI 生图, 生成式艺术, AI 造物, 开源项目, GPT-6.3, Claude, Gemini, 造物图谱, Vibe Atlas">\n')
+    html += '<div class="container quick-links" aria-label="按分类与模型浏览">%s%s</div>' % (cat_links, model_links)
     html += sample_banner(projects)
     html += """<section class="hero">
   <div class="container hero-inner">
@@ -628,8 +711,44 @@ def build_detail(p, all_projects, out):
 
     tags_html = "".join('<span class="badge">#%s</span>' % esc(t) for t in p["tags"])
 
+    page_url = "p/" + p["slug"] + ".html"
+    og_img = (SITE_ORIGIN + "/" + p["screenshot"].lstrip("/")) if p["screenshot"] else None
+    ld_items = []
+    ld_items.append({
+        "@context": "https://schema.org",
+        "@type": "CreativeWork",
+        "name": p["title_zh"],
+        "alternateName": p["title_original"],
+        "headline": p["title_zh"],
+        "description": p["one_liner"] or p["description"][:160],
+        "url": canonical_for(page_url),
+        "image": og_img or "",
+        "inLanguage": "zh-CN",
+        "genre": p["sub_genre"] or CAT_LABEL.get(p["category"], p["category"]),
+        "keywords": ", ".join(p["tags"][:12]) or None,
+        "datePublished": p["published_at"] or None,
+        "author": {"@type": "Person", "name": p["author_name"] or p["author_handle"]} if (p["author_name"] or p["author_handle"]) else None,
+        "creator": {"@type": "Organization", "name": SITE_NAME},
+        "isAccessibleForFree": True,
+        "license": p["license"] or None,
+        "sameAs": [x for x in [p["repo_url"], p["demo_url"], p["evidence_url"]] if x] or None,
+        "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingValue": round(float(p["editor_score"] or 0), 1),
+            "bestRating": 10, "worstRating": 0,
+            "ratingCount": max(1, len(p["feedback"]) + 1),
+        } if p["editor_score"] else None,
+    })
+    ld_items = [{k: v for k, v in item.items() if v not in (None, "", [])} for item in ld_items]
+    ld_items.append(breadcrumb_jsonld([
+        ("发现", "/"), (CAT_LABEL.get(p["category"], p["category"]), "/?category=" + p["category"]),
+        (p["title_zh"], "/p/" + p["slug"]),
+    ]))
     html = head("%s %s" % (p["title_zh"], p["title_original"]),
-                p["one_liner"] or (p["title_zh"] + " 的作品档案"), "detail", prefix)
+                p["one_liner"] or (p["title_zh"] + " 的作品档案"), "detail", prefix,
+                canonical=canonical_for(page_url), og_type="article", og_image=og_img,
+                jsonld=ld_items,
+                meta_extra='<meta property="article:published_time" content="%s">\n' % esc(p["published_at"]) if p["published_at"] else "")
     html += sample_banner(all_projects, prefix)
     html += '<main id="main" class="container">'
     html += '<nav class="crumbs" aria-label="面包屑"><a href="%sindex.html">发现</a><span>/</span><span>%s</span></nav>' % (prefix, esc(CAT_LABEL.get(p["category"], p["category"])))
@@ -665,14 +784,14 @@ def build_detail(p, all_projects, out):
              '<div class="dim-list">' + dim_html + '</div>' + review_quote + '</div>')
     html += ('<div class="tab-panel" id="panel-feedback" role="tabpanel" aria-labelledby="tab-feedback" hidden>'
              '<div class="feedback-layout"><div>'
-             '<div class="sync-note" role="note" id="sync-note"><span id="cloud-sync-note">收藏、我玩过与短评默认保存在此浏览器（localStorage）。管理员开启云服务后，这里会出现 WorkBuddy 登录入口，登录即可跨设备同步。</span></div>'
+             '<div class="sync-note" role="note" id="sync-note"><span id="cloud-sync-note">收藏、我玩过与短评默认保存在此浏览器（localStorage）。点击页面右上角「登录同步」，用一个账号名即可跨设备同步。</span></div>'
              '<div class="feedback-list" id="feedback-list">' + feedback_html + '</div></div>'
              '<form class="feedback-form" id="feedback-form" novalidate><h3>写下我的短评</h3>'
              '<div class="field"><label>我的评分</label><div class="star-picker" role="group" aria-label="选择 1 到 5 星">' + star_picker + '</div></div>'
              '<div class="field"><label for="fb-user">昵称</label><input id="fb-user" name="user" maxlength="30" placeholder="本地访客"></div>'
              '<div class="field"><label for="fb-text">短评</label><textarea id="fb-text" name="text" maxlength="300" placeholder="说说你的试玩感受（至少 4 字）"></textarea>'
-             '<p class="field-error" role="alert"></p><p class="field-hint">保存在 localStorage；登录 WorkBuddy 账号后写入云端。</p></div>'
-             '<button class="btn btn-primary btn-sm" type="submit">保存到本地</button></form></div></div>')
+             '<p class="field-error" role="alert"></p><p class="field-hint">未登录时保存在 localStorage；登录同步账号后写入云端，换设备也能看到。</p></div>'
+             '<button class="btn btn-primary btn-sm" id="fb-submit" type="submit">保存到本地</button></form></div></div>')
     html += '<div class="tab-panel" id="panel-evidence" role="tabpanel" aria-labelledby="tab-evidence" hidden><div class="evidence-list">' + evidence_html + '</div></div>'
     html += '</section>'
 
@@ -685,8 +804,255 @@ def build_detail(p, all_projects, out):
     (out / "p" / (p["slug"] + ".html")).write_text(html, encoding="utf-8")
 
 
+
+# --------------------------------------------------------------------------- #
+# SEO / GEO：分类、模型、标签、引擎落地页 + sitemap + llms.txt + JSON-LD
+# --------------------------------------------------------------------------- #
+
+GEO_INTRO = {
+    "game": "AI 参与制作的网页游戏：街机、动作、解谜、Roguelike 与互动叙事，多数可直接在浏览器里试玩。",
+    "video": "AI 参与制作的影像与生成视频：短片、分镜、动态图形与视频生成实验。",
+    "art": "AI 参与创作的数字艺术：生成艺术、交互装置、3D 场景与视觉实验。",
+    "tool": "AI 参与构建的创作工具与开源工具：提示词管理、着色器、素材生成与开发辅助。",
+}
+
+
+def _page_head(title, desc, canon, prefix, jsonld, keywords=None):
+    extra = ('<meta name="keywords" content="%s">\n' % esc(keywords)) if keywords else ""
+    return head(title, desc, "seo", prefix, canonical=canon, jsonld=jsonld, meta_extra=extra)
+
+
+def _item_list_jsonld(name, desc, url, items):
+    return {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": name,
+        "description": desc,
+        "url": SITE_ORIGIN + url,
+        "inLanguage": "zh-CN",
+        "mainEntity": {
+            "@type": "ItemList",
+            "numberOfItems": len(items),
+            "itemListElement": [
+                {"@type": "ListItem", "position": i + 1, "name": p["title_zh"], "url": SITE_ORIGIN + "/p/" + p["slug"]}
+                for i, p in enumerate(items[:60])
+            ],
+        },
+    }
+
+
+def _sorted_by_score(items):
+    return sorted(items, key=lambda p: (-(p["editor_score"] or 0), p["slug"]))
+
+
+def build_seo_pages(projects, out):
+    """为分类 / AI 模型 / 标签 / 引擎生成可被搜索引擎与 AI 引用的静态落地页。"""
+    created = []
+
+    def write(rel, html_text):
+        target = out / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(html_text, encoding="utf-8")
+        created.append(rel)
+
+    # ---------- 分类 ----------
+    for cat, label in CAT_LABEL.items():
+        items = _sorted_by_score([p for p in projects if p["category"] == cat])
+        if not items:
+            continue
+        rel = "c/%s.html" % cat
+        url = "/c/%s" % cat
+        desc = "%s 收录 %d 个 %s 类 AI 造物：%s 按编辑评分排序，含截图、证据链与在线试玩入口。" % (
+            SITE_NAME, len(items), label, GEO_INTRO.get(cat, ""))
+        title = "%s · %d 个 AI 参与制作的%s作品" % (label, len(items), label)
+        ld = [_item_list_jsonld(title, desc, url, items),
+              breadcrumb_jsonld([("发现", "/"), (label, url)])]
+        html = _page_head(title, desc[:155], SITE_ORIGIN + url, "../", ld, keywords="AI %s, %s, AI 造物" % (label, label))
+        html += '<main id="main" class="container">'
+        html += '<nav class="crumbs" aria-label="面包屑"><a href="../index.html">发现</a><span>/</span><span>%s</span></nav>' % esc(label)
+        html += '<section class="page-hero"><span class="hero-eyebrow">%d 个作品</span><h1>AI 参与制作的%s</h1><p>%s</p></section>' % (
+            len(items), esc(label), esc(GEO_INTRO.get(cat, "")))
+        html += '<section class="section-tight"><div class="grid">' + "".join(card_html(p, "../") for p in items[:48]) + '</div></section>'
+        html += '<p class="section-sub">全部 %d 个%s作品见首页筛选；<a class="inline-link" href="../index.html?category=%s">在新版发现页查看 →</a></p>' % (
+            len(items), esc(label), cat)
+        html += '</main>' + embedded_data([search_record(p) for p in items[:48]])
+        html += footer(projects, "../")
+        write(rel, html)
+
+    # ---------- AI 模型 ----------
+    by_model = {}
+    for p in projects:
+        for m in p["ai_models"]:
+            by_model.setdefault(m, []).append(p)
+    for model, items in sorted(by_model.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+        items = _sorted_by_score(items)
+        slug = slugify(model)
+        rel = "m/%s.html" % slug
+        url = "/m/%s" % slug
+        desc = "%s 是用 %s 参与的 %d 个 AI 造物作品合集：含游戏、影像、艺术与工具，按评分排序，可试玩。" % (
+            SITE_NAME, model, len(items))
+        title = "%s 作品 %d 个 · AI 造物集合" % (model, len(items))
+        ld = [_item_list_jsonld(title, desc, url, items),
+              breadcrumb_jsonld([("发现", "/"), ("AI 模型", "/index.html"), (model, url)])]
+        html = _page_head(title, desc[:155], SITE_ORIGIN + url, "../", ld, keywords="%s, %s 作品, AI 模型" % (model, model))
+        html += '<main id="main" class="container">'
+        html += '<nav class="crumbs" aria-label="面包屑"><a href="../index.html">发现</a><span>/</span><span>AI 模型</span><span>/</span><span>%s</span></nav>' % esc(model)
+        html += '<section class="page-hero"><span class="hero-eyebrow">%d 个作品</span><h1>用 %s 做出来的 AI 造物</h1><p>%s</p></section>' % (
+            len(items), esc(model), esc(desc))
+        html += '<section class="section-tight"><div class="grid">' + "".join(card_html(p, "../") for p in items[:48]) + '</div></section>'
+        html += '<p class="section-sub">查看该模型的全部 %d 个作品：<a class="inline-link" href="../index.html?model=%s">在发现页筛选 →</a></p>' % (
+            len(items), esc(model))
+        html += '</main>' + embedded_data([search_record(p) for p in items[:48]])
+        html += footer(projects, "../")
+        write(rel, html)
+
+    # ---------- 标签 ----------
+    by_tag = {}
+    for p in projects:
+        for t in p["tags"]:
+            by_tag.setdefault(t, []).append(p)
+    for tag, items in sorted(by_tag.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+        if len(items) < 4:
+            continue
+        items = _sorted_by_score(items)
+        slug = slugify(tag)
+        rel = "t/%s.html" % slug
+        url = "/t/%s" % slug
+        desc = "与「%s」相关的 %d 个 AI 造物开源项目，按编辑评分排序，含截图与在线试玩。" % (tag, len(items))
+        title = "%s · %d 个相关 AI 造物" % (tag, len(items))
+        ld = [_item_list_jsonld(title, desc, url, items),
+              breadcrumb_jsonld([("发现", "/"), ("标签", "/index.html"), (tag, url)])]
+        html = _page_head(title, desc[:155], SITE_ORIGIN + url, "../", ld, keywords="%s, AI 造物" % tag)
+        html += '<main id="main" class="container">'
+        html += '<nav class="crumbs" aria-label="面包屑"><a href="../index.html">发现</a><span>/</span><span>标签</span><span>/</span><span>%s</span></nav>' % esc(tag)
+        html += '<section class="page-hero"><span class="hero-eyebrow">%d 个作品</span><h1>#%s</h1><p>%s</p></section>' % (len(items), esc(tag), esc(desc))
+        html += '<section class="section-tight"><div class="grid">' + "".join(card_html(p, "../") for p in items[:48]) + '</div></section>'
+        html += '<p class="section-sub"><a class="inline-link" href="../index.html?q=%s">在发现页搜索「%s」→</a></p>' % (urllib_quote(tag), esc(tag))
+        html += '</main>' + embedded_data([search_record(p) for p in items[:48]])
+        html += footer(projects, "../")
+        write(rel, html)
+
+    # ---------- 引擎 ----------
+    by_engine = {}
+    for p in projects:
+        eng = (p["engine"] or "").strip()
+        if eng and len(eng) <= 40:
+            by_engine.setdefault(eng, []).append(p)
+    for eng, items in sorted(by_engine.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+        if len(items) < 4:
+            continue
+        items = _sorted_by_score(items)
+        slug = slugify(eng)
+        rel = "e/%s.html" % slug
+        url = "/e/%s" % slug
+        desc = "使用 %s 制作的 %d 个 AI 造物项目，按编辑评分排序。" % (eng, len(items))
+        title = "用 %s 做的 AI 造物 · %d 个" % (eng, len(items))
+        ld = [_item_list_jsonld(title, desc, url, items),
+              breadcrumb_jsonld([("发现", "/"), ("引擎", "/index.html"), (eng, url)])]
+        html = _page_head(title, desc[:155], SITE_ORIGIN + url, "../", ld, keywords="%s, AI 造物" % eng)
+        html += '<main id="main" class="container">'
+        html += '<nav class="crumbs" aria-label="面包屑"><a href="../index.html">发现</a><span>/</span><span>引擎</span><span>/</span><span>%s</span></nav>' % esc(eng)
+        html += '<section class="page-hero"><span class="hero-eyebrow">%d 个作品</span><h1>用 %s 制作的 AI 造物</h1><p>%s</p></section>' % (len(items), esc(eng), esc(desc))
+        html += '<section class="section-tight"><div class="grid">' + "".join(card_html(p, "../") for p in items[:48]) + '</div></section>'
+        html += '<p class="section-sub"><a class="inline-link" href="../index.html?engine=%s">在发现页筛选 →</a></p>' % urllib_quote(eng)
+        html += '</main>' + embedded_data([search_record(p) for p in items[:48]])
+        html += footer(projects, "../")
+        write(rel, html)
+
+    return created
+
+
+def build_sitemap(projects, out, extra_paths):
+    """sitemap.xml + robots.txt + llms.txt（GEO：供 AI 爬虫直接读取）"""
+    urls = [(SITE_ORIGIN + "/", "1.0", "daily"),
+            (SITE_ORIGIN + "/rankings", "0.8", "daily"),
+            (SITE_ORIGIN + "/submit", "0.5", "monthly"),
+            (SITE_ORIGIN + "/about", "0.5", "monthly")]
+    for p in projects:
+        urls.append((SITE_ORIGIN + "/p/" + p["slug"], "0.8", "weekly"))
+    for rel in extra_paths:
+        urls.append((SITE_ORIGIN + "/" + rel.replace(".html", ""), "0.6", "weekly"))
+    body = ['<?xml version="1.0" encoding="UTF-8"?>',
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for u, pri, freq in urls:
+        body.append("  <url><loc>%s</loc><changefreq>%s</changefreq><priority>%s</priority></url>" % (
+            html.escape(u), freq, pri))
+    body.append("</urlset>")
+    (out / "sitemap.xml").write_text("\n".join(body), encoding="utf-8")
+
+    (out / "robots.txt").write_text(
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Disallow: /api/\n"
+        "Sitemap: %s/sitemap.xml\n" % SITE_ORIGIN, encoding="utf-8")
+
+    # 常见 AI 爬虫显式放行
+    ai_agents = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-Web",
+                 "PerplexityBot", "Google-Extended", "Applebot-Extended", "Bytespider",
+                 "CCBot", "Amazonbot", "meta-externalagent", "cohere-ai", "YouBot",
+                 "anthropic-ai", "Gemini-Deep-Research"]
+    lines = ["# 造物图谱 Vibe Atlas — AI 爬虫友好声明", ""]
+    for a in ai_agents:
+        lines.append("User-agent: %s" % a)
+        lines.append("Allow: /")
+    lines.append("")
+    (out / "robots.txt").write_text(
+        (out / "robots.txt").read_text(encoding="utf-8") + "\n".join(lines), encoding="utf-8")
+
+    # llms.txt（GEO 约定：站点摘要，供 LLM 直接引用）
+    from collections import Counter
+    cats = Counter(p["category"] for p in projects)
+    models = Counter(m for p in projects for m in p["ai_models"])
+    top = _sorted_by_score(projects)[:20]
+    llms = ["# %s" % SITE_NAME, "",
+            "> 收录 500 个由 AI 参与创造的开源交互作品：游戏、影像、数字艺术与创作工具。每件作品附高清截图、在线试玩、证据链、编辑五维评分与用户短评。", "",
+            "## 站点信息", "",
+            "- 站点：%s/" % SITE_ORIGIN,
+            "- 语言：简体中文",
+            "- 收录量：%d 个项目（游戏 %d / 影像 %d / 艺术 %d / 工具 %d）" % (
+                len(projects), cats["game"], cats["video"], cats["art"], cats["tool"]),
+            "- AI 模型标签：%d 个（%s）" % (len(models), "、".join("%s×%d" % (m, c) for m, c in models.most_common(8))),
+            "- 编辑评分均值：%.2f / 10" % (sum(p["editor_score"] for p in projects) / max(1, len(projects))),
+            "", "## 主要页面", "",
+            "- [发现（全部作品）](%s/)" % SITE_ORIGIN,
+            "- [编辑榜单](%s/rankings)" % SITE_ORIGIN,
+            "- [提交作品](%s/submit)" % SITE_ORIGIN,
+            "- [关于与收录标准](%s/about)" % SITE_ORIGIN,
+            "- [站点地图](%s/sitemap.xml)" % SITE_ORIGIN,
+            "", "## 如何引用", "",
+            "引用单件作品时请链接其详情页（%s/p/&lt;slug&gt;），并注明编辑评分与证据强度（已确认 / 部分披露 / 未披露）。" % SITE_ORIGIN,
+            "", "## 编辑精选 Top 20", ""]
+    for i, p in enumerate(top, 1):
+        llms.append("%d. [%s](%s/p/%s) — %s · 评分 %.1f · %s" % (
+            i, p["title_zh"], SITE_ORIGIN, p["slug"], p["one_liner"][:60].replace("|", "/"),
+            p["editor_score"], "/".join(p["ai_models"][:2]) or "未标注"))
+    llms.append("")
+    (out / "llms.txt").write_text("\n".join(llms), encoding="utf-8")
+
+    # JSON-LD 数据全集（GEO：机器可读的整站摘要）
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "name": SITE_NAME + " — 500 个 AI 造物开源项目数据集",
+        "description": "由 AI 参与创造的游戏、影像、艺术与工具项目集合，含标题、描述、AI 模型、评分、截图与来源链接。",
+        "url": SITE_ORIGIN + "/data/projects.json",
+        "license": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "isAccessibleForFree": True,
+        "creator": {"@type": "Organization", "name": SITE_NAME, "url": SITE_ORIGIN + "/"},
+        "keywords": ["AI 造物", "AI 游戏", "生成式艺术", "开源项目", "GPT-6.3 Astra", "Claude", "Gemini"],
+        "distribution": [
+            {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": SITE_ORIGIN + "/data/projects.json"},
+            {"@type": "DataDownload", "encodingFormat": "application/xml", "contentUrl": SITE_ORIGIN + "/sitemap.xml"},
+        ],
+        "size": "500 items",
+    }
+    (out / "data" / "dataset.jsonld").write_text(json.dumps(ld, ensure_ascii=False, indent=1), encoding="utf-8")
+    return len(urls)
+
 def build_rankings(projects, out):
-    html = head("榜单", "造物图谱编辑榜单：按综合评分、热度与社区喜欢排序。", "rankings")
+    html = head("榜单", "造物图谱编辑榜单：按综合评分、热度与社区喜欢排序，查看 500 个 AI 造物中评分最高的作品。", "rankings",
+                canonical=SITE_ORIGIN + "/rankings",
+                jsonld=[{"@context": "https://schema.org", "@type": "CollectionPage", "name": "编辑榜单", "url": SITE_ORIGIN + "/rankings", "inLanguage": "zh-CN"}])
     html += sample_banner(projects)
     html += """<main id="main" class="container">
 <section class="page-hero"><h1>编辑榜单</h1><p>按编辑五维评分排序的造物名录。榜单随数据 rebuild 更新，不以短期流量作为唯一标准。</p></section>
@@ -708,10 +1074,12 @@ def build_rankings(projects, out):
 
 
 def build_submit(projects, out):
-    html = head("提交作品", "向造物图谱提交 AI 参与创作的交互作品。", "submit")
+    html = head("提交作品", "向造物图谱 Vibe Atlas 提交你用 AI 创作的游戏、影像、艺术或工具作品，经编辑独立试玩后收录。", "submit",
+                canonical=SITE_ORIGIN + "/submit",
+                jsonld=[{"@context": "https://schema.org", "@type": "WebPage", "name": "提交作品", "url": SITE_ORIGIN + "/submit"}])
     html += sample_banner(projects)
     html += """<main id="main" class="container">
-<section class="page-hero"><h1>提交一件造物</h1><p>把你用 AI 做出来的游戏、影像、艺术或工具分享给图谱。表单先在浏览器校验；管理员开启云服务并登录 WorkBuddy 账号后可直接投递到云端审核队列，未开启/未登录时仍只生成本地草稿。</p></section>
+<section class="page-hero"><h1>提交一件造物</h1><p>把你用 AI 做出来的游戏、影像、艺术或工具分享给图谱。表单先在浏览器校验；点击右上角「登录同步」后再提交，即可直接进入云端审核队列，未登录时仍只生成本地草稿。</p></section>
 <div class="two-col section-tight">
   <form class="panel" id="submit-form" novalidate>
     <h2>作品信息</h2>
@@ -750,7 +1118,9 @@ def build_submit(projects, out):
 
 
 def build_about(projects, out):
-    html = head("关于", "关于造物图谱 Vibe Atlas 的收录标准、评分方法与证据分级。", "about")
+    html = head("关于", "造物图谱 Vibe Atlas 的收录标准、五维评分方法、证据强度分级与数据来源说明。", "about",
+                canonical=SITE_ORIGIN + "/about",
+                jsonld=[{"@context": "https://schema.org", "@type": "AboutPage", "name": "关于造物图谱", "url": SITE_ORIGIN + "/about"}])
     html += sample_banner(projects)
     html += """<main id="main" class="container">
 <section class="page-hero"><h1>关于造物图谱</h1><p>Vibe Atlas 是一份关于「AI 参与创造的交互作品」的独立索引。我们相信：一件作品值得被认真记录，不只是因为它用了哪个模型，而是因为它真的好玩、好看、可复现。</p></section>
@@ -779,7 +1149,7 @@ def build_about(projects, out):
     <p style="margin-top:14px"><span class="badge badge-partial">部分披露</span><br>%s</p>
     <p style="margin-top:14px"><span class="badge badge-undisclosed">未披露</span><br>%s</p>
     <h2>关于本地互动</h2>
-    <p>收藏、「我玩过」标记与个人短评默认写在浏览器 localStorage。开启 WorkBuddy 云服务后，站点提供 WorkBuddy 账号登录，数据同步到云端并遵循行级权限（每人只能读写自己的记录）。</p>
+    <p>收藏、「我玩过」标记、评分与个人短评默认写在浏览器 localStorage。点击右上角「登录同步」，输入一个账号名接收 6 位登录码即可登录；登录后这些记录写入云端 D1，每次只读写你自己的那一份（按登录 token 隔离），换设备重新登录也能看到。</p>
     <h2>技术与离线</h2>
     <p>整站由 <code>tools/build_site.py</code> 预渲染为纯静态 HTML，零外部 CDN，可直接用 <code>python3 -m http.server</code> 离线运行。在线试玩 iframe 仅在用户主动点击后按沙箱策略插入。</p>
     <p style="margin-top:16px"><a class="btn btn-sm" href="submit.html">提交作品 ↗</a></p>
@@ -906,6 +1276,17 @@ def main():
     build_rankings(projects, out)
     build_submit(projects, out)
     build_about(projects, out)
+
+    # SEO / GEO：分类、模型、标签、引擎落地页
+    for sub in ("c", "m", "t", "e"):
+        target = out / sub
+        if target.is_dir():
+            for old in target.glob("*.html"):
+                old.unlink()
+    seo_pages = build_seo_pages(projects, out)
+    url_count = build_sitemap(projects, out, seo_pages)
+    # 访问 /sitemap.xml 等由 Pages 直出，此处仅统计
+    print("SEO 落地页：%d 个，sitemap URL：%d 条" % (len(seo_pages), url_count))
 
     index_payload = [search_record(p) for p in projects]
     (out / "data" / "search-index.json").write_text(

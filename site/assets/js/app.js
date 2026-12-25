@@ -29,15 +29,22 @@
     return s;
   }
 
-  /* ---------- 云服务桥（可选）：未配置时全部为空操作，行为与纯静态一致 ---------- */
-  function VC() { return (typeof window !== 'undefined' && window.VibeAtlasCloud) ? window.VibeAtlasCloud : null; }
-  function cloudOn() { var c = VC(); return !!(c && c.configured); }
+  /* ---------- 同步桥：WorkBuddy 云服务（cloud.js）与站点账号同步（sync.js）二选一 ---------- */
+  function VC() {
+    if (typeof window === 'undefined') return null;
+    var s = window.VibeAtlasSync;
+    if (s && s.configured) return s;
+    var c = window.VibeAtlasCloud;
+    return (c && c.configured) ? c : null;
+  }
+  function cloudOn() { return !!VC(); }
   function cloudCanSync() { var c = VC(); return !!(c && c.canSync); }
   function cloudMine() { var c = VC(); return (c && c.mine) ? c.mine : null; }
   function cloudUser() { var c = VC(); return (c && c.user) ? c.user : null; }
   function cloudUserName() {
     var u = cloudUser();
-    return (u && (u.name || u.email)) ? String(u.name || u.email).split('@')[0] : 'WorkBuddy 用户';
+    if (u && u.account) return String(u.account);
+    return (u && (u.name || u.email)) ? String(u.name || u.email).split('@')[0] : '访客';
   }
 
   function readStore(key, fallback) {
@@ -198,9 +205,11 @@
     if (!grid) return;
 
     var state = {
-      q: '', category: '', model: '', tool: '', engine: '', license: '', sort: 'score'
+      q: '', category: '', model: '', tool: '', engine: '', license: '', sort: 'score',
+      /* 分词检索：tag=标签 / m=模型 / t=工具 / e=引擎 / c=分类 */
+      tag: '', m: '', t: '', e: '', c: ''
     };
-    var facetKeys = ['category', 'model', 'tool', 'engine', 'license'];
+    var facetKeys = ['category', 'model', 'tool', 'engine', 'license', 'tag', 'm', 't', 'e', 'c'];
     var el = {
       q: document.getElementById('f-q'),
       category: document.getElementById('f-category'),
@@ -255,6 +264,15 @@
         if (state.tool && arr(p.ai_tools).indexOf(state.tool) === -1) return false;
         if (state.engine && String(p.engine || '') !== state.engine) return false;
         if (state.license && String(p.license || '') !== state.license) return false;
+        if (state.tag && arr(p.tags).indexOf(state.tag) === -1) return false;
+        if (state.m && arr(p.ai_models).indexOf(state.m) === -1) return false;
+        if (state.t && arr(p.ai_tools).indexOf(state.t) === -1) return false;
+        if (state.e && String(p.engine || '') !== state.e) return false;
+        if (state.c) {
+          var cc = state.c === 'game' || state.c === 'video' || state.c === 'art' || state.c === 'tool'
+            ? state.c : (catToKey(state.c) || state.c);
+          if (p.category !== cc) return false;
+        }
         if (tokens.length) {
           var text = searchIndex.get(p.slug) || '';
           for (var i = 0; i < tokens.length; i++) {
@@ -278,14 +296,21 @@
       renderActiveTags();
       syncUrl();
     }
+    function catToKey(v) {
+      var map = { '游戏': 'game', '影像': 'video', '艺术': 'art', '工具': 'tool' };
+      return map[v] || v;
+    }
     function renderActiveTags() {
       if (!el.active) return;
-      var names = { category: '分类', model: '模型', tool: '工具', engine: '引擎', license: '许可证', q: '关键词', sort: '排序' };
+      var names = { category: '分类', c: '分类', model: '模型', m: '模型', tool: '工具', t: '工具', engine: '引擎', e: '引擎', tag: '标签', license: '许可证', q: '关键词', sort: '排序' };
       var sortNames = { score: '综合评分', newest: '最新上架', stars: 'Star 热度', likes: '社区喜欢' };
       var html = Object.keys(state).filter(function (k) {
         return state[k] && !(k === 'sort' && state[k] === 'score');
       }).map(function (k) {
         var label = k === 'sort' ? (sortNames[state[k]] || state[k]) : state[k];
+        if ((k === 'category' || k === 'c') && el.category) {
+          label = catLabel(state[k]);
+        }
         return '<span class="active-tag">' + esc(names[k] || k) + '：' + esc(label) +
           '<button type="button" data-clear="' + k + '" aria-label="移除' + esc(names[k] || k) + '筛选">×</button></span>';
       }).join('');
@@ -456,8 +481,14 @@
     var hint = document.getElementById('cloud-sync-note');
     if (hint) {
       var c = VC();
-      if (c && c.configured && c.canSync) hint.textContent = '已登录 WorkBuddy：' + cloudUserName() + '，新提交的评分与短评会同步到云端。';
-      else if (c && c.configured) hint.textContent = '点击右上角「WorkBuddy 登录」后，收藏、我玩过、评分和短评会同步到云端。';
+      var btn = document.getElementById('fb-submit');
+      if (c && c.configured && c.canSync) {
+        hint.textContent = '已登录：' + cloudUserName() + '，收藏、我玩过、评分和短评会同步到你的账号，换设备登录也能看到。';
+        if (btn) btn.textContent = '发布短评';
+      } else if (c && c.configured) {
+        hint.textContent = '点击右上角「登录同步」，用一个账号名就能把收藏、我玩过、评分和短评存到云端。';
+        if (btn) btn.textContent = '保存到本地';
+      }
     }
   }
 
@@ -530,7 +561,8 @@
         var author = (user === '本地访客') ? cloudUserName() : user;
         c.saveRating(p.slug, rating);
         c.addComment(p.slug, author, text.slice(0, 300), rating).then(function (ok) {
-          if (ok) c.loadMine();
+          if (ok && typeof c.load === 'function') c.load();
+          else if (ok && typeof c.loadMine === 'function') c.loadMine();
           render();
         });
         form.elements.text.value = '';
@@ -682,7 +714,7 @@
         });
         return;
       }
-      out.innerHTML = '<strong>本地校验通过</strong><p style="margin:8px 0 12px">当前未开启云服务（或未登录 WorkBuddy），表单不会上传至服务器。开启后可直接投递云端审核队列；你可以先下载这份草稿 JSON 保存。</p>' +
+      out.innerHTML = '<strong>本地校验通过</strong><p style="margin:8px 0 12px">当前未登录同步账号，表单不会上传至服务器。点击右上角「登录同步」后再提交即可进入云端审核队列；你可以先下载这份草稿 JSON 保存。</p>' +
         '<button type="button" class="btn btn-sm" id="download-draft">下载草稿 JSON</button>';
       bindDraftDownload(json);
     });
@@ -725,10 +757,15 @@
   }
   /* ---------- 云服务回调：登录态变化后刷新标记与反馈 ---------- */
   document.addEventListener('atlas:auth', function () {
+    var c = VC();
     var mine = cloudMine();
-    if (mine) {
+    var user = cloudUser();
+    if (mine && user) {
       try { writeStore(KEY_FAVS, mine.favorites || []); } catch (e) {}
       try { writeStore(KEY_PLAYED, mine.played || []); } catch (e) {}
+    } else if (!user) {
+      // 退出登录：浏览器恢复成访客态，本地收藏/我玩过不再沿用账号数据
+      try { writeStore(KEY_FAVS, []); writeStore(KEY_PLAYED, []); } catch (e) {}
     }
     syncMarkButtons();
     var page = document.body.getAttribute('data-page');

@@ -282,12 +282,13 @@
     else if (b.getAttribute('data-auth') === 'signout') signOut();
   });
 
-  document.addEventListener('atlas:auth', renderAuthSlot);
+  /* 只在 WorkBuddy 云服务真正可用时才接管导航栏登录位；否则交给 sync.js */
+  document.addEventListener('atlas:auth', function () { if (API.configured) renderAuthSlot(); });
 
   /* 启动：DOM 就绪后启动；若平台配置晚到（自定义事件 atlas:cloud-config），再启动一次 */
   function kick() {
     start().then(function () {
-      renderAuthSlot();
+      if (API.configured && !(window.VibeAtlasSync && window.VibeAtlasSync.configured)) renderAuthSlot();
       if (API.user) { loadMine().then(function () { return syncLocalUp(); }); }
     });
   }
