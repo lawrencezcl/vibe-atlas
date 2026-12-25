@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="关于造物图谱 Vibe Atlas 的收录标准、评分方法与证据分级。">
+<title>关于 · 造物图谱 Vibe Atlas</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="about">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="container nav-inner">
+    <a class="brand" href="index.html" aria-label="造物图谱 Vibe Atlas 首页">
+      <span class="brand-mark" aria-hidden="true">VA</span>
+      <span class="brand-text">造物图谱 <span>Vibe Atlas</span></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="index.html">发现</a>
+      <a href="rankings.html">榜单</a>
+      <a href="submit.html">提交</a>
+      <a href="about.html" aria-current="page">关于</a>
+      <span class="auth-slot" id="auth-slot" hidden></span>
+    </nav>
+  </div>
+</header>
+<main id="main" class="container">
+<section class="page-hero"><h1>关于造物图谱</h1><p>Vibe Atlas 是一份关于「AI 参与创造的交互作品」的独立索引。我们相信：一件作品值得被认真记录，不只是因为它用了哪个模型，而是因为它真的好玩、好看、可复现。</p></section>
+<div class="two-col section-tight">
+  <div class="panel">
+    <h2>我们收录什么</h2>
+    <ul>
+      <li><strong>游戏</strong>：网页小游戏、Roguelike、交互叙事、物理与声音玩法。</li>
+      <li><strong>影像</strong>：自动剪辑、分镜工具、生成短片与预告片工作台。</li>
+      <li><strong>艺术</strong>：生成艺术、动态排版、音画交互与程序化装置。</li>
+      <li><strong>工具</strong>：面向创作者的提示词管理、着色器、素材与开发辅助工具。</li>
+    </ul>
+    <h2>编辑测评五维</h2>
+    <p>每件收录作品由编辑实际试用后给出 0–10 分，综合分展示在卡片与榜单上：</p>
+    <ul>
+      <li><strong>视觉</strong>：截图与实时画面的完成度、材质与排版质量。</li>
+      <li><strong>创意</strong>：机制或表达是否提供了新体验，而非模板复刻。</li>
+      <li><strong>可玩性</strong>：上手成本、反馈手感与持续探索欲。</li>
+      <li><strong>稳定性</strong>：加载、兼容性与边界情况处理。</li>
+      <li><strong>证据</strong>：AI 参与链路是否公开、可核验。</li>
+    </ul>
+  </div>
+  <aside class="panel">
+    <h2>证据强度分级</h2>
+    <p><span class="badge badge-confirmed">已确认 AI 参与</span><br>作者公开了可核验的生成记录、提示词、提交历史或完整复现说明。</p>
+    <p style="margin-top:14px"><span class="badge badge-partial">部分披露</span><br>公开说明了部分 AI 参与环节，仍有未披露的生成或素材来源。</p>
+    <p style="margin-top:14px"><span class="badge badge-undisclosed">未披露</span><br>尚未找到作者主动披露的 AI 参与证据，仅依据社区线索标注。</p>
+    <h2>关于本地互动</h2>
+    <p>收藏、「我玩过」标记与个人短评默认写在浏览器 localStorage。开启 WorkBuddy 云服务后，站点提供 WorkBuddy 账号登录，数据同步到云端并遵循行级权限（每人只能读写自己的记录）。</p>
+    <h2>技术与离线</h2>
+    <p>整站由 <code>tools/build_site.py</code> 预渲染为纯静态 HTML，零外部 CDN，可直接用 <code>python3 -m http.server</code> 离线运行。在线试玩 iframe 仅在用户主动点击后按沙箱策略插入。</p>
+    <p style="margin-top:16px"><a class="btn btn-sm" href="submit.html">提交作品 ↗</a></p>
+  </aside>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">VA</span><span class="brand-text">造物图谱 <span>Vibe Atlas</span></span></div>
+      <p class="footer-note">收录由 AI 参与创造的可试玩交互作品。每一件作品都标注证据强度与生成链路，scores 为编辑独立测评。收藏、我玩过与短评默认保存在此浏览器；登录 WorkBuddy 账号后同步到云服务（需管理员开启）。</p>
+    </div>
+    <div class="footer-links">
+      <a href="index.html">发现</a>
+      <a href="rankings.html">榜单</a>
+      <a href="submit.html">提交作品</a>
+      <a href="about.html">关于与收录标准</a>
+    </div>
+  </div>
+</footer>
+<script src="assets/vendor/workbuddy-cloud-sdk.js" defer></script>
+<script src="assets/js/cloud.js" defer></script>
+<script src="assets/js/app.js" defer></script>
+</body>
+</html>

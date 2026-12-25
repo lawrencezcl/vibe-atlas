@@ -1,0 +1,148 @@
+{
+  "input_total": 3197,
+  "after_dedup": 3008,
+  "dedup_removed": 189,
+  "dedup_layers": {
+    "layer1_url_pairs": 19,
+    "layer2_demo_pairs": 163,
+    "layer3_fuzzy_pairs": 7
+  },
+  "manual_merge_queue": [
+    {
+      "titles": [
+        "Fanto's Mega-Mart",
+        "Fanto's Mega-Mart"
+      ],
+      "sources": [
+        "vibegamedb",
+        "jam"
+      ],
+      "similarity": 1.0
+    },
+    {
+      "titles": [
+        "Strilecka",
+        "Strilecka"
+      ],
+      "sources": [
+        "vibegamedb",
+        "jam"
+      ],
+      "similarity": 1.0
+    },
+    {
+      "titles": [
+        "Last Flame: The Long Winter",
+        "Last Flame: The Long Winter"
+      ],
+      "sources": [
+        "vibegamedb",
+        "jam"
+      ],
+      "similarity": 1.0
+    },
+    {
+      "titles": [
+        "Duskward · Cinder Warden",
+        "Duskward: Cinder Warden"
+      ],
+      "sources": [
+        "astra",
+        "astra"
+      ],
+      "similarity": 1.0
+    },
+    {
+      "titles": [
+        "Koharu Village",
+        "Koharu Village"
+      ],
+      "sources": [
+        "astra",
+        "astra"
+      ],
+      "similarity": 1.0
+    },
+    {
+      "titles": [
+        "A Log Horizon game in Unreal Engine",
+        "A Log Horizon game demo in Unreal Engine"
+      ],
+      "sources": [
+        "astra",
+        "astra"
+      ],
+      "similarity": 0.954
+    },
+    {
+      "titles": [
+        "Vector Tango",
+        "Vector Tango"
+      ],
+      "sources": [
+        "awesome",
+        "awesome"
+      ],
+      "similarity": 0.888
+    }
+  ],
+  "manual_review_unmerged": [
+    {
+      "titles": [
+        "HunyuanVideo",
+        "HunyuanVideo-1.5"
+      ],
+      "sources": [
+        "awesome",
+        "awesome"
+      ],
+      "similarity": 0.945
+    }
+  ],
+  "hard_gate_removed": 1152,
+  "hard_gate_reasons": {
+    "copyright_flag": 209,
+    "non_ai_creation": 114,
+    "no_demo_or_repo": 423,
+    "nsfw_flag": 15,
+    "empty_or_short_title_or_description": 257,
+    "no_traceable_ai_attribution": 134
+  },
+  "after_hard_gate": 1856,
+  "available_by_category_after_filter": {
+    "game": 1498,
+    "art": 141,
+    "tool": 145,
+    "video": 72
+  },
+  "selected_total": 500,
+  "selected_by_category": {
+    "game": 308,
+    "art": 70,
+    "tool": 50,
+    "video": 72
+  },
+  "selected_by_source": {
+    "awesome": 18,
+    "astra": 312,
+    "github": 3,
+    "video": 47,
+    "vibegamedb": 106,
+    "aibuiltgames": 9,
+    "jam": 4,
+    "hfspaces": 1
+  },
+  "multi_source_count": 62,
+  "image_url_count": 499,
+  "image_url_ratio": 0.998,
+  "preview_url_count": 490,
+  "score_mean": 7.52,
+  "score_std": 0.559,
+  "score_min": 5.9,
+  "score_max": 9.1,
+  "title_style_counts": {
+    "官方译本": 315,
+    "编辑部拟题": 185
+  },
+  "validation": "PASS"
+}

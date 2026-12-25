@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# 采集缓存 & 原始抓取数据（体积大，不入库）
+data/media_cache/
+
+# 本地环境
+.DS_Store
+Thumbs.db
+.env
+*.log
+
+# 编辑器
+.idea/
+.vscode/
