@@ -321,6 +321,8 @@ def head(title, description, page, prefix="", canonical=None, og_type="website",
 <link rel="alternate" hreflang="x-default" href="%s">
 <link rel="sitemap" type="application/xml" href="%s">
 <link rel="stylesheet" href="%sassets/css/style.css">
+<script src="/gtm-init.js"></script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WZFXRC8G"></script>
 %s%s</head>
 <body data-page="%s">
 <a class="skip-link" href="#main">跳到主要内容</a>
